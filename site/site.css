@@ -128,7 +128,7 @@ a.g-button, button.g-button {
   color: var(--error-text);
 }
 
-code:not(.marpit *), pre:not(.marpit *) { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.9em; }
+code:not(.marpit *), pre:not(.marpit *) { font-family: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace; font-size: 0.9em; }
 code:not(.marpit *) { overflow-wrap: anywhere; }
 
 pre:not(.marpit *) {
