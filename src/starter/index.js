@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const STARTER_DIR = path.join(ROOT, 'starter');
 const THEMES_DIR = path.join(ROOT, 'themes');
 
-// 主題的底色與適合場合，跟 README 的主題表一致
+// 主題的底色與適合場合，起手包的規則檔與畫廊的主題頁都用這份
 const THEME_NOTES = {
   atelier: '灰褐、細字、大量留白，品牌簡介與作品集',
   blueprint: '深藍底藍圖格線、白線，系統架構與技術計畫',

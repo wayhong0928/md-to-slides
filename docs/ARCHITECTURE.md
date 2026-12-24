@@ -1,5 +1,7 @@
 # 專案架構說明 (v2.8)
 
+給要改這個工具的人看。安裝、環境需求、轉檔指令和 `check` 的規則表在 [README](../README.md)。
+
 ## 目錄結構
 
 ```
@@ -32,12 +34,12 @@ md-to-slides/
 ├── catalog/                  # 版型目錄：<包名>/<id>.md ×35＋_utilities.md
 ├── scenarios/                # 場合範本：<id>.md ×12
 ├── starter/                  # 起手包規則來源 rules.md、prompts.md
-├── site/                     # 樣式畫廊的頁面：3 頁 HTML、site.css、site.js
+├── site/                     # 樣式畫廊的頁面：3 頁 HTML、site.css、site.js，以及同系列網站共用的 family.css、family.js
 ├── .claude-plugin/
 │   └── marketplace.json      # repo 本身當 Claude Code marketplace，plugin 的 source 是 ./plugin
 ├── plugin/                   # Claude Code plugin（簡報 skill make-slides），見「簡報 skill」一節
 ├── examples/
-│   └── showcase.md           # 由 scripts/build-showcase.js 產生，每個版型一頁
+│   └── showcase.md           # 由 scripts/build-showcase.js 產生，每個版型一頁；不要直接改，改 catalog/ 再重跑
 │
 ├── scripts/
 │   ├── build-themes.js       # 合併主題；--check 比對產物是不是最新
@@ -66,11 +68,11 @@ md-to-slides/
 ├── docs/                     # 文件
 │   ├── ARCHITECTURE.md      # 本文件 - 專案結構說明
 │
-├── data/                     # Markdown 資料目錄
+├── data/                     # 自己的簡報（不進版控）
 │
 ├── output/                   # 建置產物（自動生成）
 ├── .github/workflows/        # CI/CD 流程
-│   ├── ci.yml               # GitHub Actions 工作流程
+│   ├── ci.yml               # GitHub Actions 工作流程（Ubuntu、Windows × Node 22、24）
 │   └── pages.yml            # 部署樣式畫廊到 GitHub Pages（手動執行）
 │
 ├── package.json             # 依賴定義 + npm scripts
@@ -78,6 +80,7 @@ md-to-slides/
 ├── .gitignore               # Git 忽略清單
 ├── CHANGELOG.md             # 版本歷史 (維護者指南)
 ├── RELEASE.md               # 發布指南 (維護者指南)
+├── content.example.md       # 格式範例，README 的快速開始和 `npm run build:sample` 用它
 └── README.md                # 主入口文件
 ```
 
@@ -158,10 +161,27 @@ findings（頁碼、行號、規則、等級、說明）＋ skipped（沒檢查�
 - `npm run themes -- --check` 除了比對產物是不是最新，也讀 `themes/TOKENS.md` 的 token 表，主題少宣告就 exit 1。`_base.css` 新增 token 時要同時登記到 TOKENS.md，否則這項檢查抓不到，訊息格式是「X.css 缺少 N 個 token：…」。
 - `npm run contrast`（`scripts/check-contrast.js`）依 `themes/TOKENS.md` 的 49 組配對算 WCAG 對比，一般文字門檻 4.5、大字 3。classic 沿用舊色，有 15 組低於門檻，登記在 TOKENS.md 的例外表；腳本會用現在的算值核對例外表，數值對不上也算失敗。主題裡的 token 可以寫成 `var(--theme-…)` 引用同一個主題的另一個 token，`resolveVars()` 先解析再算，循環引用或引用沒宣告的 token 都算失敗。
 - 只有某個主題用的 token 登記在 TOKENS.md 的「主題自己加的 token」，不進必備清單。目前只有 brand 的 `--theme-brand`，brand 的 `--theme-primary`、`--theme-heading`、`--theme-em` 都寫成 `var(--theme-brand)`。
-- `npm run matrix`（`scripts/check-matrix.js`）分兩部分。第一部分把 35 個版型的 `example` 各放一頁拼成一份暫存簡報，每個主題 build 一次 HTML、開瀏覽器跑 `check`，某頁有 error 就算那個主題與版型的組合失敗，`npm run contrast` 不過的主題全部組合都算失敗。第二部分對每個場合的每個推薦主題產生起手包，`example.md` 不能有 error，`slides.md` 至少一筆 finding 而且只有 R5 的 warning。兩部分都不接受略過的規則，找不到瀏覽器時整個 matrix 失敗。`npm test` 只用一個主題測它的判定（`tests/matrix.test.js`），完整的 700 組加 26 組在 CI 的 Ubuntu 工作跑。
+- `npm run matrix`（`scripts/check-matrix.js`）分兩部分。第一部分把 35 個版型的 `example` 各放一頁拼成一份暫存簡報，每個主題 build 一次 HTML、開瀏覽器跑 `check`，某頁有 error 就算那個主題與版型的組合失敗，`npm run contrast` 不過的主題全部組合都算失敗。第二部分對每個場合的每個推薦主題產生起手包，`example.md` 不能有 error，`slides.md` 至少一筆 finding 而且只有 R5 的 warning。兩部分都不接受略過的規則，找不到瀏覽器時整個 matrix 失敗。`npm test` 只用一個主題測它的判定（`tests/matrix.test.js`），完整的 700 組加 26 組在本機跑大約 6 分鐘，CI 在 push 到 main 或手動執行時由 Ubuntu 的 smoke-build 工作跑，PR 不跑。
 - classic 的每個 token 值等於 2.2.0 寫死的值。`legacy-compat` 的基準 `legacy-col.html` 內嵌 classic.css，改了 classic.css 就要重產。
+- 主題的特色與適合場合只寫在 `src/starter/index.js` 的 `THEME_NOTES`，起手包的 `AGENTS.md`、畫廊的主題頁和 plugin 的主題清單都讀它。
 - 標題字型單獨用 `--theme-font-heading`，等寬字型分內文（`--theme-font-mono`）和標籤（`--theme-font-mono-label`）兩個。
 - CI 的 Ubuntu 工作裝 `fonts-noto-cjk`，建 scholar、classroom、midnight、notebook、terminal 的 PDF，用 `pdffonts` 確認有嵌入 Noto 字型。
+
+字型照下面的順序找，找到第一個裝了的就用：
+
+| 平台 | 內文 | 襯線標題（scholar、editorial） |
+| ---- | ---- | ---- |
+| Windows | 微軟正黑體 | Georgia（英數）、新細明體（中文） |
+| macOS | 蘋方（PingFang TC） | Georgia（英數）、宋體（Songti TC） |
+| Linux | Noto Sans CJK TC（要先裝 `fonts-noto-cjk`） | Noto Serif CJK TC |
+
+notebook 的標題用楷體，Windows 是標楷體，macOS 找 BiauKai 或 Kaiti TC，Linux 要另外裝 AR PL UKai，都沒有就用襯線字。terminal 的內文用等寬字型，但 Consolas 沒有中文字，中文由系統的後備字型顯示，不會真的等寬。macOS 那一列是照字型清單推的，沒有在 Mac 上實測。classic 的字型清單是 `'Helvetica Neue', '微軟正黑體', sans-serif`，沒有 Noto 備援，在 Linux 上中文用哪個字型由系統的 sans-serif 設定決定。
+
+### R1 與暫存檔
+
+R1 會在輸入檔旁邊產生一個暫存 HTML，量完就刪，所以簡報要放在可寫入的資料夾。瀏覽器先看環境變數 `CHROME_PATH`，有設就只用它，路徑不存在時不會改找別的；沒設才找系統上的 Chrome 或 Edge，不會另外下載。
+
+`check` 有 error 時 exit code 是 1，用法錯誤是 2，info 不影響 exit code，加 `--strict` 也一樣。
 
 ### R4 與版型目錄
 
@@ -184,9 +204,24 @@ R4 判斷 class 有沒有定義時分兩種主題。內建主題（repo 的 `the
 
 `src/starter/index.js` 把一個場合和一個主題組成起手包。`slides.md`、`example.md` 是填空版、範例版前面加上 `marp: true`、`theme:`、`paginate: true` 的 frontmatter；`AGENTS.md` 與 `.github/copilot-instructions.md` 都由 `starter/rules.md` 產生，`{{THEMES}}`、`{{LAYOUTS}}` 換成主題清單與目錄的版型表，獨立一行的 `{{NOTICE}}` 連同換行換成場合的 `notice` 提醒段落（沒有 `notice` 就換成空字串），兩檔逐位元相同；`CLAUDE.md` 只有標題、一句說明和 `@AGENTS.md`，給沒有直接讀 `AGENTS.md` 的 Claude Code 工作階段（在一台 Windows 電腦上用 v2.1.302 測試時遇過，原因還沒確認）；`.vscode/settings.json` 用相對路徑列出全部主題並設 `markdown.marp.html: "all"`。範本讀進來時一律把 CRLF 轉成 LF。產生資料夾時只覆寫起手包自己的檔案，不清空資料夾。zip 用 `zlib.deflateRawSync` 加自己算的 CRC32，時間戳固定，同樣的內容每次產生的 zip 逐位元相同。CI 的 Ubuntu 工作會產生全部推薦組合的 zip 並用 `unzip -t` 檢查，份數從 `allCombos()` 算。
 
+`npm run starter` 的用法（場合 id 是 `scenarios/` 的檔名）：
+
+```bash
+npm run starter                                           # 12 個場合與推薦主題的 26 個組合，輸出到 output/starters/
+npm run starter -- --zip                                  # 同上，每份另外打包成 zip
+npm run starter -- course-report                          # 一個場合，每個推薦主題各一份
+npm run starter -- thesis-defense --theme midnight --zip  # 只產生一份，主題可以不是推薦的那個
+```
+
+三種 AI 工具讀規則檔的方式：
+
+- GitHub Copilot（VS Code）：專案層級的指示檔可以是 `.github/copilot-instructions.md` 或 `AGENTS.md`。兩份都讀到時同樣的規則會出現兩次，官方建議移除重複的指示。見 [Use custom instructions in VS Code](https://code.visualstudio.com/docs/copilot/customization/custom-instructions)。
+- Codex：開工前讀 `AGENTS.md`，從專案根目錄一路讀到工作目錄，合計上限預設 32 KiB。起手包的 `AGENTS.md` 約 8 KB。見 [Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)。
+- Claude Code：讀 `CLAUDE.md`，再透過裡面的 `@AGENTS.md` 匯入規則。官方文件寫 v2.1.277 以上在工作目錄和上層目錄都沒有 `CLAUDE.md` 時會直接讀 `AGENTS.md`，用 `CLAUDE.md` 匯入也不會讀兩次。見 [How Claude remembers your project](https://code.claude.com/docs/en/memory#agents-md)。
+
 ### 樣式畫廊
 
-`npm run site`（`scripts/build-site.js`）把 `site/` 的三頁 HTML、`site.css`、`site.js` 照抄到 `output/site/`，其他檔案從版型目錄、場合範本和主題產生：
+`npm run site`（`scripts/build-site.js`）把 `site/` 的三頁 HTML、`site.css`、`site.js`、`family.css`、`family.js` 照抄到 `output/site/`，其他檔案從版型目錄、場合範本和主題產生：
 
 - `data/site.json`：commit、預設選項、場合、主題（含 token 的原始值與 `var()` 解析後的值、VS Code 設定，brand 另有調色資料）、token 清單、版型與包名，三頁共用。
 - `data/css/<主題>.css`：marp-core 產生的主題 CSS，只作用在 `div.marpit` 裡。
@@ -195,7 +230,18 @@ R4 判斷 class 有沒有定義時分兩種主題。內建主題（repo 的 `the
 - `data/themes/<主題>.html`：`examples/showcase.md` 的前 6 頁。
 - `starters/<場合>-<主題>.zip`：`starterZip()` 產生，跟 `npm run starter -- --zip` 共用 `starterFiles()` 與 `zipFiles()`。
 
-預設選項寫在 `build-site.js` 的 `DEFAULTS`：場合頁先選 business-proposal（帶出它的第一個推薦主題 mono），版型頁和主題頁先選 classic，網址的查詢字串優先。
+網站用 fetch 讀 `data/` 底下的檔案，直接點兩下 HTML 打開會讀不到，要用本機 http 伺服器開：
+
+```bash
+npm run site
+python -m http.server 8000 --directory output/site   # 再開 http://localhost:8000/
+```
+
+主題頁的 VS Code 設定用 jsDelivr 的網址，版本固定在產生網站時的 commit（CI 用 `GITHUB_SHA`，本機用 `git rev-parse HEAD`）。在本機產生的話，那個 commit 要先 push，jsDelivr 才抓得到。
+
+`.github/workflows/pages.yml` 把網站部署到 GitHub Pages，只能手動執行。第一次用之前，要先到 repo 的 Settings → Pages 把 Source 設成 GitHub Actions。
+
+預設選項寫在 `build-site.js` 的 `DEFAULTS`：場合頁先選 business-proposal（帶出它的第一個推薦主題 mono），版型頁和主題頁先選 classic，網址的查詢字串 `?scenario=…&theme=…` 優先。
 
 宣告了 `--theme-brand` 的主題（目前只有 brand）在主題頁多一個顏色欄位。`site.json` 帶著綁到品牌色的 token、TOKENS.md 對比配對表裡用到它們的配對與門檻，以及其他 token 的解析值。選顏色時頁面插入 `#preview section { --theme-brand: … }`，id 選擇器比 marp-core 的主題選擇器優先，所以只換預覽；同時用跟 `check-contrast.js` 相同的 WCAG 公式重算那些配對，低於門檻就列出配對名稱，並產生一行可以貼進 frontmatter 的 `style:`。
 
@@ -237,13 +283,6 @@ plugin/skills/make-slides/
 parseArgs(args); // 解析 --out, --stem, --format 等參數
 validateFormats(formats); // 驗證格式合法性
 main(cliOptions); // 主要建置邏輯
-```
-
-**使用方式**：
-
-```bash
-node src/cli/build-cli.js data/slides.md --out myoutput --format pdf
-npm run build -- data/report.md --format html,pdf
 ```
 
 ### src/steps/preprocess-mermaid.js
@@ -329,18 +368,15 @@ ls -la output/
 
 ---
 
-## npm Scripts
+## 維護指令
+
+`npm run build`、`npm run build:html` 和 `npm run check` 的用法在 [README](../README.md#轉檔指令)。另外兩個 `npm run build:pdf`、`npm run build:pptx` 只輸出一種格式，用法跟 `build:html` 相同。
 
 | 指令                   | 用途                                     |
 | ---------------------- | ---------------------------------------- |
-| `npm run build`        | 直接叫用 CLI（需提供檔案路徑）           |
-| `npm run build:html`   | 僅輸出 HTML                              |
-| `npm run build:pdf`    | 僅輸出 PDF                               |
-| `npm run build:pptx`   | 僅輸出 PPTX                              |
 | `npm run build:sample` | 快速預覽 content.example.md              |
 | `npm test`             | 執行所有測試                             |
 | `npm run themes`       | 合併 themes/src/ 產生 themes/<name>.css；加 `-- --check` 只比對 |
-| `npm run check`        | 匯出前檢查 R1–R5（`-- <檔案>`）          |
 | `npm run catalog`      | 驗證版型目錄                             |
 | `npm run showcase`     | 產生 examples/showcase.md；加 `-- --check` 只比對 |
 | `npm run contrast`     | 檢查每個主題的文字對比                   |
@@ -352,54 +388,9 @@ ls -la output/
 | `npm run thumbnails`   | 產生 output/thumbnails/（要 Chrome 或 Edge） |
 | `npm run clean`        | 清除 output/, assets/diagrams/, 臨時檔等 |
 | `npm run audit`        | 完整依賴檢查（含 dev）                   |
-| `npm run audit:prod`   | 正式環境依賴檢查                         |
+| `npm run audit:prod`   | 只查 dependencies。目前套件都在 devDependencies，這個指令查不到東西，要看漏洞用 `npm run audit` |
 
----
-
-## 安全性設定
-
-### npm Overrides (package.json)
-
-v2.0 通過 `overrides` 固定特定依賴版本，確保 0 vulnerabilities：
-
-```json
-{
-  "overrides": {
-    "@mermaid-js/mermaid-cli": {
-      "puppeteer": {
-        "tar-fs": "2.1.4",
-        "ws": "8.17.1"
-      }
-    }
-  }
-}
-```
-
-**驗證方式**：
-
-```bash
-npm run audit:prod
-# 預期輸出：found 0 vulnerabilities
-```
-
----
-
-## 環境需求
-
-| 軟體    | 版本    | 驗證      |
-| ------- | ------- | --------- |
-| Node.js | ≥22.0.0 | `node -v` |
-| npm     | ≥9.0.0  | `npm -v`  |
-
-### 中文字型支援
-
-- **macOS**：通常內建
-- **Windows**：通常內建
-- **Linux (Ubuntu/Debian)**：
-
-```bash
-sudo apt-get install fonts-noto-cjk fonts-noto-cjk-extra
-```
+`package.json` 的 `overrides` 固定了 mermaid-cli 底下 `tar-fs` 與 `ws` 的版本，升級 mermaid-cli 時要一起看。
 
 ---
 

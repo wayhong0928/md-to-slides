@@ -6,6 +6,7 @@
   <title>場合範本 · md-to-slides 樣式畫廊</title>
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" id="theme-css">
+  <link rel="stylesheet" href="family.css">
 </head>
 <body data-page="scenarios">
   <header class="g-header">
@@ -18,8 +19,19 @@
   </header>
   <main>
     <h1>場合範本</h1>
-    <p><strong>用 Markdown 寫簡報。挑一個場合和主題，就有一份排好頁面的範例可以改，改完可以輸出成 HTML、PDF 或 PPTX。</strong></p>
-    <p class="g-lead">選一個場合和主題，看整份範例版。下載的起手包用 VS Code 打開就能改，裡面有填空版、範例版和給 AI 助理看的規則檔。</p>
+    <p><strong>用 Markdown（純文字加幾個簡單符號的寫法）寫簡報。挑一個場合和主題，就有一份排好頁面的範例可以改，改完可以輸出成 HTML、PDF 或 PPTX。</strong></p>
+    <p class="g-lead">下載的起手包裡有填空版、範例版和給 AI 助理看的規則檔。</p>
+<section id="start" class="fam fam-install" aria-labelledby="fam-install-h">
+<h2 id="fam-install-h">怎麼開始</h2>
+<div class="fam-box">
+<ol>
+<li>裝好 <a href="https://code.visualstudio.com/download">VS Code</a>（免費的編輯器）和它的外掛 <a href="https://marketplace.visualstudio.com/items?itemName=marp-team.marp-vscode">Marp for VS Code</a>。</li>
+<li>在下面選場合和主題，按「下載起手包」，解壓縮後用 VS Code 打開整個資料夾。問要不要信任資料夾時選信任，不然主題不會載入。</li>
+<li>打開 <code>slides.md</code>，按右上角的預覽圖示，邊改邊看。要輸出 HTML、PDF 或 PPTX，按右上角的 Marp 圖示，選 Export slide deck。PDF 和 PPTX 要有 Chrome、Edge 或 Firefox。</li>
+</ol>
+<p>這條路不用裝 Node.js。簡報裡有 Mermaid 圖（用文字畫的流程圖），想用一行指令輸出三種格式，或想在匯出前檢查版面，才需要照 <a href="https://github.com/wayhong0928/md-to-slides#快速開始">README 的快速開始</a>安裝。</p>
+</div>
+</section>
     <div class="g-controls">
       <label>場合
         <select id="scenario"></select>
@@ -38,34 +50,6 @@
 <div class="fam-pain"><b>每次都從空白投影片開始</b><q>口試簡報要放哪幾頁？順序怎麼排？</q><p>12 個場合各有一份排好頁面的範本，要填的地方寫成【填：…】，另附一份填好虛構內容的範例。</p><p class="fam-go"><a href="#scenario">選場合</a></p></div>
 <div class="fam-pain"><b>版面調來調去</b><q>字對不齊，每頁配色都不一樣。</q><p>內容寫在 Markdown，版面交給版型和主題，換主題不用一頁一頁重排。</p><p class="fam-go"><a href="layouts.html">版型</a><a href="themes.html">主題</a></p></div>
 <div class="fam-pain"><b>讓 AI 幫忙填，版面就亂掉</b><q>請 AI 改簡報，它把版型也改了。</q><p>起手包附給 AI 看的規則檔，寫明可用版型、每頁字數上限和不能改的地方，Copilot、Codex、Claude Code 都讀得到。</p><p class="fam-go"><a href="https://github.com/wayhong0928/md-to-slides#填空範本起手包starter">起手包內容</a></p></div>
-</div>
-</section>
-
-<!-- family:flow:start -->
-<link rel="stylesheet" href="family.css">
-<div class="fam fam-flow" role="region" aria-labelledby="fam-flow-h">
-<h2 id="fam-flow-h">在整套論文流程的哪一站</h2>
-<a class="fam-guide" style="--i:0" href="https://wayhong0928.github.io/mis-thesis-guide/"><b>論文指南</b><span>每一站該怎麼做，都有一頁說明</span></a>
-<ol class="fam-stages">
-<li class="fam-stage" style="--i:1"><b>找題目</b><a class="fam-chip" href="https://github.com/wayhong0928/mis-thesis-skills">thesis-toolkit</a></li>
-<li class="fam-stage" style="--i:2"><b>讀文獻</b><a class="fam-chip" href="https://wayhong0928.github.io/thesis-notes-template/">論文筆記庫範本</a></li>
-<li class="fam-stage" style="--i:3"><b>設計與分析</b><a class="fam-chip" href="https://wayhong0928.github.io/thesis-notes-template/">論文筆記庫範本</a></li>
-<li class="fam-stage" style="--i:4"><b>寫論文</b><a class="fam-chip" href="https://wayhong0928.github.io/mis-thesis-guide/pages/prompts.html#skill-lite-writing">檢查寫法的提示詞</a></li>
-<li class="fam-stage fam-on" style="--i:5"><b>口試與修訂</b><span class="fam-chip fam-here" aria-current="page">md-to-slides<em class="fam-tag">你在這裡</em></span></li>
-</ol>
-<div class="fam-base" style="--i:6"><b>每一站都用得到的 AI 工作環境</b><a class="fam-chip" href="https://wayhong0928.github.io/claude-workflow-template/">Claude Code 工作流 template</a><a class="fam-chip" href="https://wayhong0928.github.io/ai-agent-notes/">AI Agent 筆記</a></div>
-<p class="fam-more"><a href="https://wayhong0928.github.io/mis-thesis-guide/pages/ai-thesis-stages.html">看整套流程怎麼走</a></p>
-</div>
-<!-- family:flow:end -->
-
-<section class="fam fam-install" aria-labelledby="fam-install-h">
-<h2 id="fam-install-h">怎麼開始</h2>
-<div class="fam-box">
-<ul>
-<li><strong>只改範本</strong>：上面選好場合和主題，按「下載起手包」，解壓縮後用 VS Code 打開整個資料夾，裝 Marp for VS Code 就能預覽。VS Code 問要不要信任資料夾時選信任，不然主題不會載入。</li>
-<li><strong>要輸出 PDF 或 PPTX</strong>：在 VS Code 按右上角的 Marp 圖示，選 Export slide deck，電腦要有 Chrome、Edge 或 Firefox。</li>
-<li><strong>簡報裡有 Mermaid 圖，或想用一行指令輸出三種格式</strong>：需要 Node.js 22 以上，照 <a href="https://github.com/wayhong0928/md-to-slides#quick-start">README 的 Quick Start</a> 裝好。</li>
-</ul>
 </div>
 </section>
 

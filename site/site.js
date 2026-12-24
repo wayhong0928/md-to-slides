@@ -27,7 +27,7 @@
     box.hidden = false;
     box.textContent =
       location.protocol === 'file:'
-        ? '讀不到網站資料。直接用瀏覽器開檔案時，瀏覽器會擋下讀取，請在 output/site 用本機 http 伺服器開（README 的「樣式畫廊」有說明）。'
+        ? '讀不到網站資料。直接用瀏覽器開檔案時，瀏覽器會擋下讀取，請在 output/site 用本機 http 伺服器開（docs/ARCHITECTURE.md 的「樣式畫廊」有說明）。'
         : `讀不到網站資料（${err.message}）。`;
   }
 
