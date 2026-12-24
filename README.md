@@ -12,7 +12,7 @@
 | ----------------------------------------- | :-: | :--------: |
 | Markdown → HTML 投影片（Marp slide deck） | ✅  |     ✅     |
 | Markdown → PDF (16:9 簡報)                | ✅  |     ✅     |
-| Markdown → PPTX (可編輯簡報)              | ✅  |     ✅     |
+| Markdown → PPTX（整頁是圖片，不能改字）              | ✅  |     ✅     |
 | YAML front matter 的 `style:` 樣式       | ✅  |     ✅     |
 | **指定任意檔案路徑轉檔**                  | ❌  |     ✅     |
 | **Mermaid 圖表渲染**                      | ❌  |     ✅     |
@@ -27,19 +27,22 @@
 ## Quick Start
 
 ```bash
-# 1. 安裝依賴（含 Mermaid CLI）
+# 1. 下載
+git clone https://github.com/wayhong0928/md-to-slides.git
+cd md-to-slides
+
+# 2. 安裝依賴（含 Mermaid CLI）
 npm install
 
-# 2. 透過 npm script 快速轉檔
-npm run build -- data/slides.md
+# 3. 用附的範例轉一次檔
+npm run build -- content.example.md
 
-# 或直接呼叫 CLI
-node src/cli/build-cli.js data/slides.md
-
-# 輸出至 output/slides.html, output/slides.pdf, output/slides.pptx
+# 輸出至 output/content.example.html、.pdf、.pptx
 ```
 
-> **環境需求**：Node.js v22+  
+不會用 Git 的話，在 GitHub 頁面按綠色 Code、Download ZIP，解壓縮後在那個資料夾開終端機，從第 2 步做起。
+
+> **環境需求**：Node.js v22+；轉 PDF、PPTX 還要有 Chrome、Edge 或 Firefox  
 > **完整架構說明**：見 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ---
@@ -52,6 +55,8 @@ node src/cli/build-cli.js data/slides.md
 | ------- | -------- | --------- |
 | Node.js | v22.0.0+ | `node -v` |
 | npm     | v9.0.0+  | `npm -v`  |
+
+轉 PDF、PPTX 還要有 Chrome、Edge 或 Firefox。
 
 ### Linux / macOS 額外依賴
 
@@ -93,7 +98,7 @@ npm run build -- <input.md> [options]
 # 或直接使用 CLI
 node src/cli/build-cli.js <input.md> [options]
 
-# 範例：轉換 data/ 下的檔案
+# 範例：把自己的簡報放在 data/（這個資料夾不進版控，沒有的話自己建）
 npm run build -- data/slides.md
 npm run build -- data/report.md --out output/report --stem report
 
@@ -118,9 +123,6 @@ npm run clean
 ### npm scripts 捷徑
 
 ```bash
-# 舊版相容：轉換 content.md（需存在於根目錄）
-npm run build:all
-
 # 帶參數的快速呼叫
 npm run build -- data/slides.md
 npm run build:html -- data/note.md
@@ -499,16 +501,19 @@ brew install --cask font-noto-sans-cjk
 # 安裝系統依賴
 sudo apt-get install -y libnss3 libatk-bridge2.0-0 libcups2 libxcomposite1 libxdamage1 libgbm1
 
-# Docker / CI 環境
+# Docker / CI 環境：轉檔（Marp CLI）
+export CHROME_NO_SANDBOX=1
+
+# Docker / CI 環境：匯出前檢查（npm run check）
 export PUPPETEER_ARGS='--no-sandbox --disable-setuid-sandbox'
 ```
 
 ### 輸入資料夾不能寫入
 build 會在輸入檔旁邊放暫存檔 `.md-to-slides-<stem>-<pid>.md`（結束時刪除），`check` 的 R1 也會放一個暫存 HTML。唯讀資料夾請先複製到可寫入的位置再執行。萬一程式被強制中斷留下殘檔，檔名都以 `.md-to-slides-` 開頭，可以直接刪掉。
 
-### Mermaid 圖表渲染失敗但流程繼續
+### Mermaid 圖表渲染失敗
 
-`preprocess-mermaid.js` 採「失敗不中斷」策略：渲染失敗的圖表會保留原始 code block，其餘正常繼續。請查看 terminal 的 ❌ 訊息修正語法後重新執行。
+任何一張圖失敗，整次轉檔就會停下來，不會輸出檔案。看 terminal 的 ❌ 訊息找出是哪張圖，編號從 0 起算，`diagram-1` 是第二張。修正語法後重新執行。
 
 ### Node.js 版本過低
 

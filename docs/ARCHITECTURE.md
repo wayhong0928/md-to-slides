@@ -261,7 +261,7 @@ preprocessMermaid(options); // 主導出函式
 **特色**：
 
 - 支援多個 Mermaid 區塊的正確順序替換（避免全域副作用）
-- 若渲染失敗，保留原始區塊作為降級方案
+- 任何一張圖渲染失敗就中止整次轉檔
 - 生成的 PNG 存到 `<out>/assets/diagrams/`
 
 ### src/steps/render-html.js
@@ -337,7 +337,6 @@ ls -la output/
 | `npm run build:html`   | 僅輸出 HTML                              |
 | `npm run build:pdf`    | 僅輸出 PDF                               |
 | `npm run build:pptx`   | 僅輸出 PPTX                              |
-| `npm run build:all`    | 轉檔 content.md 到三種格式               |
 | `npm run build:sample` | 快速預覽 content.example.md              |
 | `npm test`             | 執行所有測試                             |
 | `npm run themes`       | 合併 themes/src/ 產生 themes/<name>.css；加 `-- --check` 只比對 |

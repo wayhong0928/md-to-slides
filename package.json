@@ -13,7 +13,6 @@
     "build:html": "node src/cli/build-cli.js --format html",
     "build:pdf": "node src/cli/build-cli.js --format pdf",
     "build:pptx": "node src/cli/build-cli.js --format pptx",
-    "build:all": "node src/cli/build-cli.js content.md",
     "build:sample": "node src/cli/build-cli.js content.example.md",
     "test": "node scripts/run-tests.js",
     "themes": "node scripts/build-themes.js",
