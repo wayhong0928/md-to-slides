@@ -390,7 +390,7 @@ ls -la output/
 | `npm run audit`        | 完整依賴檢查（含 dev）                   |
 | `npm run audit:prod`   | 只查 dependencies。目前套件都在 devDependencies，這個指令查不到東西，要看漏洞用 `npm run audit` |
 
-`package.json` 的 `overrides` 固定了 mermaid-cli 底下 `tar-fs` 與 `ws` 的版本，升級 mermaid-cli 時要一起看。
+`package.json` 的 `overrides` 固定了 mermaid-cli 底下 `tar-fs` 的版本，`ws` 則整個專案固定同一版，升級 mermaid-cli 時要一起看。`ws` 的版本要符合 `puppeteer-core` 和 `marp-cli` 的要求（`npm ls ws` 不能出現 `invalid`），不符合時 npm 11 的 `npm ci` 會改拿 ws 最新版比對鎖定檔，ws 一出新版就安裝失敗。
 
 ---
 

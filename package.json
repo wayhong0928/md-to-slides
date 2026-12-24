@@ -50,10 +50,10 @@
     "puppeteer-core": "^24.40.0"
   },
   "overrides": {
+    "ws": "8.23.4",
     "@mermaid-js/mermaid-cli": {
       "puppeteer": {
-        "tar-fs": "2.1.4",
-        "ws": "8.17.1"
+        "tar-fs": "2.1.4"
       }
     }
   }
